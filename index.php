@@ -1,45 +1,34 @@
 <?php
 declare(strict_types=1);
-// Name: Boakye Vanessa Sedinam | Student ID: 22442108 | Question 1: Encapsulation
+// Name: Boakye Vanessa Sedinam | Student ID: 22442108 | Question 2: Inheritance
 
-require_once __DIR__ . '/StudentRecord.php';
+require_once __DIR__ . '/Product.php';
+require_once __DIR__ . '/FoodItem.php';
+require_once __DIR__ . '/ElectronicItem.php';
+require_once __DIR__ . '/SmartPhone.php';
 
-echo "=== Q1: Student Academic Record ===" . PHP_EOL;
+echo "=== Q2: Campus Shop Products ===" . PHP_EOL;
 
-$record = new StudentRecord('22442108', 'Boakye Vanessa Sedinam');
-echo "Student: {$record->getName()} (ID: {$record->studentId})" . PHP_EOL;
+$today = '2026-12-28';
+$expiredRice = new FoodItem('Jasmine Rice 5kg', 120.00, 'FD-001', '2026-11-30');
+$freshMilk = new FoodItem('Ideal Milk Pack', 65.00, 'FD-002', '2027-06-15');
+$laptop = new ElectronicItem('HP ProBook 450', 8500.00, 'EL-101', 12);
+$phone = new SmartPhone('Samsung Galaxy A55', 4200.00, 'SP-201', 24, 128);
 
-echo "Add DCIT 201 (84.5): " . ($record->addScore('DCIT 201', 84.5) ? 'true' : 'false') . PHP_EOL;
-echo "Add MATH 223 (76.0): " . ($record->addScore('MATH 223', 76.0) ? 'true' : 'false') . PHP_EOL;
-echo "Add STAT 221 (68.0): " . ($record->addScore('STAT 221', 68.0) ? 'true' : 'false') . PHP_EOL;
+echo $expiredRice->getSummary() . PHP_EOL;
+echo $freshMilk->getSummary() . PHP_EOL;
+echo $laptop->getSummary() . PHP_EOL;
+echo $phone->getSummary() . PHP_EOL;
 
-echo "Add score > 100 (ECON 211, 105): " . ($record->addScore('ECON 211', 105.0) ? 'true' : 'false') . PHP_EOL;
-echo "Add duplicate (DCIT 201, 90): " . ($record->addScore('DCIT 201', 90.0) ? 'true' : 'false') . PHP_EOL;
-echo "Add bad code (dcit201, 70): " . ($record->addScore('dcit201', 70.0) ? 'true' : 'false') . PHP_EOL;
+echo PHP_EOL . "Expiry check (today = {$today}):" . PHP_EOL;
+echo "Jasmine Rice expired? " . ($expiredRice->isExpired($today) ? 'Yes' : 'No') . PHP_EOL;
+echo "Ideal Milk expired? " . ($freshMilk->isExpired($today) ? 'Yes' : 'No') . PHP_EOL;
 
-echo "Courses added: {$record->getCourseCount()}" . PHP_EOL;
-echo "Average score: " . number_format($record->getAverage(), 2) . PHP_EOL;
-echo "Grade DCIT 201: {$record->getGrade('DCIT 201')}" . PHP_EOL;
-echo "Grade MATH 223: {$record->getGrade('MATH 223')}" . PHP_EOL;
-echo "Grade STAT 221: {$record->getGrade('STAT 221')}" . PHP_EOL;
-echo "Grade PHYS 201 (not added): {$record->getGrade('PHYS 201')}" . PHP_EOL;
+$phone->applyDiscount(10.0);
+echo PHP_EOL . "After 10% discount on SmartPhone:" . PHP_EOL;
+echo $phone->getSummary() . PHP_EOL;
 
-try {
-    $record->setName('   ');
-} catch (InvalidArgumentException $e) {
-    echo "Caught empty name error: " . $e->getMessage() . PHP_EOL;
-}
-
-try {
-    /** @phpstan-ignore-next-line */
-    echo $record->scores['DCIT 201'];
-} catch (Error $e) {
-    echo "Caught private \$scores access error: " . $e->getMessage() . PHP_EOL;
-}
-
-try {
-    /** @phpstan-ignore-next-line */
-    $record->studentId = '99999999';
-} catch (Error $e) {
-    echo "Caught readonly \$studentId error: " . $e->getMessage() . PHP_EOL;
-}
+echo PHP_EOL . "Inheritance checks:" . PHP_EOL;
+echo "SmartPhone instanceof Product: " . ($phone instanceof Product ? 'true' : 'false') . PHP_EOL;
+echo "Parent of SmartPhone: " . get_parent_class($phone) . PHP_EOL;
+echo "Parent of ElectronicItem: " . get_parent_class(ElectronicItem::class) . PHP_EOL;
