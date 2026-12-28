@@ -1,34 +1,47 @@
 <?php
 declare(strict_types=1);
-// Name: Boakye Vanessa Sedinam | Student ID: 22442108 | Question 2: Inheritance
+// Name: Boakye Vanessa Sedinam | Student ID: 22442108 | Question 3: Polymorphism
 
-require_once __DIR__ . '/Product.php';
-require_once __DIR__ . '/FoodItem.php';
-require_once __DIR__ . '/ElectronicItem.php';
-require_once __DIR__ . '/SmartPhone.php';
+require_once __DIR__ . '/Network.php';
+require_once __DIR__ . '/PaymentMethod.php';
+require_once __DIR__ . '/MobileMoney.php';
+require_once __DIR__ . '/CardPayment.php';
+require_once __DIR__ . '/CashPayment.php';
+require_once __DIR__ . '/BankTransfer.php';
 
-echo "=== Q2: Campus Shop Products ===" . PHP_EOL;
+function checkout(PaymentMethod $method, float $amount): string
+{
+    $fee = $method->getFee($amount);
+    $total = $amount + $fee;
+    return sprintf(
+        'Amount: GHS %.2f | Method: %s | Fee: GHS %.2f | Total: GHS %.2f',
+        $amount,
+        $method->getName(),
+        $fee,
+        $total
+    );
+}
 
-$today = '2026-12-28';
-$expiredRice = new FoodItem('Jasmine Rice 5kg', 120.00, 'FD-001', '2026-11-30');
-$freshMilk = new FoodItem('Ideal Milk Pack', 65.00, 'FD-002', '2027-06-15');
-$laptop = new ElectronicItem('HP ProBook 450', 8500.00, 'EL-101', 12);
-$phone = new SmartPhone('Samsung Galaxy A55', 4200.00, 'SP-201', 24, 128);
+echo "=== Q3: Checkout Payment Methods ===" . PHP_EOL;
 
-echo $expiredRice->getSummary() . PHP_EOL;
-echo $freshMilk->getSummary() . PHP_EOL;
-echo $laptop->getSummary() . PHP_EOL;
-echo $phone->getSummary() . PHP_EOL;
+$amount = 200.00;
+$methods = [
+    new MobileMoney(Network::MTN, '0241234567'),
+    new CardPayment('4532-1111-2222-9876'),
+    new CashPayment(),
+    new BankTransfer('GCB Bank'),
+];
 
-echo PHP_EOL . "Expiry check (today = {$today}):" . PHP_EOL;
-echo "Jasmine Rice expired? " . ($expiredRice->isExpired($today) ? 'Yes' : 'No') . PHP_EOL;
-echo "Ideal Milk expired? " . ($freshMilk->isExpired($today) ? 'Yes' : 'No') . PHP_EOL;
+$totalFees = 0.0;
+foreach ($methods as $method) {
+    echo checkout($method, $amount) . PHP_EOL;
+    $totalFees += $method->getFee($amount);
+}
 
-$phone->applyDiscount(10.0);
-echo PHP_EOL . "After 10% discount on SmartPhone:" . PHP_EOL;
-echo $phone->getSummary() . PHP_EOL;
+echo PHP_EOL . sprintf('Total of all fees: GHS %.2f', $totalFees) . PHP_EOL;
 
-echo PHP_EOL . "Inheritance checks:" . PHP_EOL;
-echo "SmartPhone instanceof Product: " . ($phone instanceof Product ? 'true' : 'false') . PHP_EOL;
-echo "Parent of SmartPhone: " . get_parent_class($phone) . PHP_EOL;
-echo "Parent of ElectronicItem: " . get_parent_class(ElectronicItem::class) . PHP_EOL;
+try {
+    new MobileMoney(Network::Telecel, '12345');
+} catch (InvalidArgumentException $e) {
+    echo "Caught invalid MoMo number: " . $e->getMessage() . PHP_EOL;
+}
